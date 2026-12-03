@@ -92,8 +92,8 @@
       }
     ],
     "breakpoints": [
-      { "name": "tablet-wrap", "value": "1180px" },
-      { "name": "drawer-sidebar", "value": "900px" },
+      { "name": "tablet-wrap", "value": "1120px" },
+      { "name": "table-stack", "value": "760px" },
       { "name": "mobile-stack", "value": "680px" }
     ]
   },

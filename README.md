@@ -4,7 +4,7 @@ End-to-end client delivery calendar and zero-ML posting tracker for **TRH Medica
 
 ## Client vs. Agency Routes
 
-- **Client Content Calendar (`http://127.0.0.1:3456/`):** White-labeled, read-only dual-theme (Ocean Dark and Clinical Light) Google Calendar workspace with a WebGL1 Waves shader background, above-calendar Monthly Delivery Overview strip, `Month`, `Week`, `Schedule`, and `Channels` views (with Week 1–4 Long Video tracking), interactive mini-calendar, 4 department checkboxes, live monthly quota tracking, CSV export, and one-click `Watch Live Post` links. Contains zero references to internal bots, APIs, webhooks, or ML models.
+- **Client Content Calendar (`http://127.0.0.1:3456/`):** White-labeled, read-only Notion-style dual-theme (Ocean Dark and Clinical Light) calendar portal with a WebGL1 Waves shader background, above-calendar Monthly Delivery Overview strip, `Calendar`, `List` table, and `Departments & Channels` views (with Week 1–4 Long Video tracking), 1-click department pills, CSV export, Side Peek detail drawer, and one-click `Watch Live Post` links. Contains zero references to internal bots, APIs, webhooks, or ML models.
 - **Agency Operations Console (`http://127.0.0.1:3456/admin`):** Separate internal console for creating/editing scheduled slots, verifying live URLs, managing the 16 account handles and monthly quotas, rotating webhook secrets, and testing zero-ML webhooks.
 
 ## Scope Modeled

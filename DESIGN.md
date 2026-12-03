@@ -155,7 +155,7 @@ Synchronized ocean pigments provide distinct dark and light contrast envelopes w
 
 ## Layout
 
-Full-viewport application shell (`min-block-size: 100dvh`) anchored by a sticky single-line `62px` header at `1200px+` (`padding: 8px 16px`), above a `276px` left filter rail and padded floating calendar stage (`gap: 12px`). Below `1180px`, the Monthly Delivery Overview strip and Channel grids step cleanly to 2 columns; below `900px`, the sidebar collapses into a slide-in drawer; at `680px` and below (including `390px` mobile), overview items, agenda rows, and channel rows stack into single columns while Month keeps horizontal scroll contained inside `.month-shell`.
+Full-viewport Notion-style single-column page layout (`min-block-size: 100dvh`) anchored by a minimal `56px` frosted top bar (`TRH Content Calendar`, theme switch, `Export CSV`) above a centered `1360px` container holding the intro sheet, Monthly Delivery Overview strip, and unified database workspace (`Calendar`, `List`, and `Departments & Channels` tabs with inline 1-click department pills and month navigation). Below `1120px`, overview and channel grids step to 2 columns; below `760px`, the List table collapses into stacked rows and the right-hand Side Peek centers as a dialog; at `680px` and below (including `390px` mobile), overview and channel rows stack into single columns while Calendar scrolls horizontally inside `.month-shell`.
 
 ## Elevation & Depth
 

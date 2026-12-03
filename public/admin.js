@@ -63,13 +63,22 @@ function getCurrentTheme() {
   return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
 }
 
+let themeSwitchTimer = 0;
+
 function applyTheme(theme) {
   const normalized = theme === 'light' ? 'light' : 'dark';
   const root = document.documentElement;
+  if (themeSwitchTimer) {
+    window.clearTimeout(themeSwitchTimer);
+    themeSwitchTimer = 0;
+  }
   root.classList.add('is-theme-switching');
   root.setAttribute('data-theme', normalized);
   void root.offsetHeight;
-  root.classList.remove('is-theme-switching');
+  themeSwitchTimer = window.setTimeout(() => {
+    root.classList.remove('is-theme-switching');
+    themeSwitchTimer = 0;
+  }, 50);
   try {
     localStorage.setItem(THEME_STORAGE_KEY, normalized);
   } catch {

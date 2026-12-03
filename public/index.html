@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>TRH Content Calendar</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235AD2F4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='3'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3Cpath d='m9 15 2 2 4-4'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script>
     (() => {
       try {
@@ -21,204 +22,164 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
+
 <body>
   <canvas id="waves-bg-canvas" aria-hidden="true"></canvas>
   <div class="waves-scrim" aria-hidden="true"></div>
-  <a class="skip-link" href="#calendar-stage">Skip to calendar</a>
+  <a class="skip-link" href="#calendar-stage">Skip to content calendar</a>
 
-  <header class="cal-header">
-    <div class="cal-header-left">
-      <button type="button" class="icon-btn" id="sidebar-toggle-btn" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="cal-sidebar">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
+  <header class="notion-topbar">
+    <div class="notion-topbar-left">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+          <path d="m9 15 2 2 4-4"></path>
         </svg>
-      </button>
-
-      <div class="brand-lockup">
-        <span class="brand-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="3"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-            <path d="m9 15 2 2 4-4"></path>
-          </svg>
-        </span>
-        <h1 class="brand-title" id="org-title">TRH Content Calendar</h1>
-      </div>
-
-      <div class="nav-cluster">
-        <button type="button" class="btn btn-ghost" id="today-btn">Today</button>
-        <div class="nav-arrows">
-          <button type="button" class="icon-btn" id="prev-period-btn" aria-label="Previous period">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-          </button>
-          <button type="button" class="icon-btn" id="next-period-btn" aria-label="Next period">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
-        </div>
-        <h2 class="period-title" id="period-title">December 2026</h2>
-      </div>
+      </span>
+      <span class="topbar-brand" id="org-title">TRH Content Calendar</span>
     </div>
 
-    <div class="cal-header-right">
-      <label class="search-field">
-        <span class="sr-only">Search videos or channels</span>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="search" id="search-input" placeholder="Search topic or handle" />
-      </label>
-
-      <div class="view-switcher" role="tablist" aria-label="Calendar views" id="view-tablist">
-        <button type="button" role="tab" id="view-tab-month" data-view="month" aria-selected="true" tabindex="0">Month</button>
-        <button type="button" role="tab" id="view-tab-week" data-view="week" aria-selected="false" tabindex="-1">Week</button>
-        <button type="button" role="tab" id="view-tab-schedule" data-view="schedule" aria-selected="false" tabindex="-1">Schedule</button>
-        <button type="button" role="tab" id="view-tab-channels" data-view="channels" aria-selected="false" tabindex="-1">Channels</button>
-      </div>
-
-      <button type="button" class="btn btn-ghost theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch to light theme" aria-pressed="false">
+    <div class="notion-topbar-right">
+      <button type="button" class="btn btn-ghost theme-toggle-btn" id="theme-toggle-btn"
+        aria-label="Switch to light theme" aria-pressed="false">
         <span class="theme-toggle-icon" aria-hidden="true"></span>
         <span class="theme-toggle-label">Light</span>
       </button>
-
       <a class="btn btn-primary" id="export-csv-link" href="/api/export/csv">Export CSV</a>
     </div>
   </header>
 
-  <div class="cal-shell" id="cal-shell">
-    <aside class="cal-sidebar" id="cal-sidebar" aria-label="Calendar filters and monthly delivery">
-      <section class="sidebar-block" aria-labelledby="mini-cal-heading">
-        <div class="mini-cal-head">
-          <h3 class="sidebar-heading" id="mini-cal-heading">December 2026</h3>
-          <div class="mini-cal-arrows">
-            <button type="button" class="icon-btn-sm" id="mini-prev-btn" aria-label="Previous month">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6"></polyline>
+  <main class="notion-page" id="calendar-stage">
+    <div id="error-banner" class="error-strip" role="alert" hidden>
+      <span id="error-banner-msg">Unable to load calendar data.</span>
+      <button type="button" class="btn btn-ghost" id="retry-load-btn">Retry</button>
+    </div>
+
+    <div id="loading-bar" class="loading-bar" hidden aria-hidden="true"></div>
+
+    <section class="page-intro" aria-labelledby="page-heading">
+      <h1 class="page-heading" id="page-heading">Monthly Content Calendar</h1>
+      <p class="page-subtitle">Track every scheduled and live video across 4 medical departments and 16 social channels. Click any card to view details or watch the live post.</p>
+    </section>
+
+    <section class="delivery-overview" id="delivery-overview" aria-label="Monthly delivery overview"></section>
+
+    <section class="db-workspace" aria-label="Content database">
+      <div class="db-toolbar">
+        <div class="db-toolbar-top">
+          <div class="view-switcher" role="tablist" aria-label="Views" id="view-tablist">
+            <button type="button" role="tab" id="view-tab-month" data-view="month" aria-selected="true" tabindex="0">Calendar</button>
+            <button type="button" role="tab" id="view-tab-schedule" data-view="schedule" aria-selected="false" tabindex="-1">List</button>
+            <button type="button" role="tab" id="view-tab-channels" data-view="channels" aria-selected="false" tabindex="-1">Departments &amp; Channels</button>
+          </div>
+
+          <div class="db-controls-right">
+            <div class="nav-cluster">
+              <button type="button" class="btn btn-ghost" id="today-btn">Today</button>
+              <div class="nav-arrows">
+                <button type="button" class="icon-btn" id="prev-period-btn" aria-label="Previous month">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+                <button type="button" class="icon-btn" id="next-period-btn" aria-label="Next month">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
+              </div>
+              <h2 class="period-title" id="period-title">December 2026</h2>
+            </div>
+
+            <label class="search-field">
+              <span class="sr-only">Search video title or handle</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
-            </button>
-            <button type="button" class="icon-btn-sm" id="mini-next-btn" aria-label="Next month">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </button>
+              <input type="search" id="search-input" placeholder="Search topic or handle" />
+            </label>
           </div>
         </div>
-        <div class="mini-weekdays" aria-hidden="true">
-          <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+
+        <div class="db-filter-bar">
+          <div class="dept-pills" id="dept-pills" role="group" aria-label="Filter by department"></div>
+
+          <div class="filter-selects">
+            <label class="inline-select">
+              <span class="sr-only">Format filter</span>
+              <select id="filter-format" aria-label="Format filter">
+                <option value="all">All formats</option>
+                <option value="reels_combined">Reels &amp; Shorts</option>
+                <option value="long_video">Weekly Long Videos</option>
+                <option value="reel">Instagram &amp; Facebook Reels</option>
+                <option value="short">YouTube Shorts</option>
+              </select>
+            </label>
+            <label class="inline-select">
+              <span class="sr-only">Channel filter</span>
+              <select id="filter-role" aria-label="Channel filter">
+                <option value="all">All 16 channels</option>
+                <option value="youtube_channel">YouTube Channel</option>
+                <option value="ig_personal">Instagram (Doctor Personal)</option>
+                <option value="ig_department">Instagram (Department Clinic)</option>
+                <option value="facebook_page">Facebook Page</option>
+              </select>
+            </label>
+            <label class="inline-select">
+              <span class="sr-only">Status filter</span>
+              <select id="filter-status" aria-label="Status filter">
+                <option value="all">All statuses</option>
+                <option value="posted">Live / Posted</option>
+                <option value="queued">Publishing today</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="failed">Rescheduling</option>
+              </select>
+            </label>
+            <button type="button" class="text-action" id="clear-filters-btn" hidden>Reset</button>
+          </div>
         </div>
-        <div class="mini-grid" id="mini-grid"></div>
-      </section>
-
-      <section class="sidebar-block" aria-labelledby="dept-list-heading">
-        <div class="sidebar-row-head">
-          <h3 class="sidebar-heading" id="dept-list-heading">Departments (4 channels each)</h3>
-          <button type="button" class="text-action" id="select-all-depts-btn" hidden>Show all</button>
-        </div>
-        <div class="dept-checklist" id="dept-checklist"></div>
-      </section>
-
-      <section class="sidebar-block" aria-labelledby="quotas-heading">
-        <h3 class="sidebar-heading" id="quotas-heading">Monthly delivery</h3>
-        <div class="quota-summary" id="quota-summary"></div>
-      </section>
-
-      <section class="sidebar-block" aria-labelledby="filters-heading">
-        <div class="sidebar-row-head">
-          <h3 class="sidebar-heading" id="filters-heading">Filters</h3>
-          <button type="button" class="text-action" id="clear-filters-btn" hidden>Reset</button>
-        </div>
-        <div class="filter-stack">
-          <label class="select-field">
-            <span>Format</span>
-            <select id="filter-format">
-              <option value="all">All formats</option>
-              <option value="reels_combined">Reels &amp; Shorts</option>
-              <option value="long_video">Weekly long videos</option>
-              <option value="reel">Instagram &amp; Facebook reels</option>
-              <option value="short">YouTube shorts</option>
-            </select>
-          </label>
-          <label class="select-field">
-            <span>Channel</span>
-            <select id="filter-role">
-              <option value="all">All 16 channels</option>
-              <option value="youtube_channel">YouTube Channel</option>
-              <option value="ig_personal">Instagram (Doctor Personal)</option>
-              <option value="ig_department">Instagram (Department Clinic)</option>
-              <option value="facebook_page">Facebook Page</option>
-            </select>
-          </label>
-          <label class="select-field">
-            <span>Status</span>
-            <select id="filter-status">
-              <option value="all">All statuses</option>
-              <option value="posted">Live / Posted</option>
-              <option value="queued">Publishing today</option>
-              <option value="scheduled">Scheduled</option>
-              <option value="failed">Rescheduling</option>
-            </select>
-          </label>
-        </div>
-      </section>
-    </aside>
-
-    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-
-    <main class="cal-stage" id="calendar-stage">
-      <div id="error-banner" class="error-strip" role="alert" hidden>
-        <span id="error-banner-msg">Unable to load calendar data.</span>
-        <button type="button" class="btn btn-ghost" id="retry-load-btn">Retry</button>
       </div>
-
-      <div id="loading-bar" class="loading-bar" hidden aria-hidden="true"></div>
-
-      <section class="delivery-overview" id="delivery-overview" aria-label="Monthly delivery overview"></section>
 
       <section role="tabpanel" id="panel-month" aria-labelledby="view-tab-month" class="stage-panel" tabindex="0">
         <div class="month-shell">
           <div class="month-weekdays" aria-hidden="true">
-            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+            <div>Sun</div>
           </div>
           <div class="month-grid" id="month-grid"></div>
         </div>
       </section>
 
-      <section role="tabpanel" id="panel-week" aria-labelledby="view-tab-week" class="stage-panel" hidden>
-        <div class="week-shell" id="week-shell">
-          <div class="week-scroll">
-            <div class="week-head" id="week-head"></div>
-            <div class="week-body" id="week-body"></div>
-          </div>
-        </div>
-      </section>
-
       <section role="tabpanel" id="panel-schedule" aria-labelledby="view-tab-schedule" class="stage-panel" hidden>
-        <div class="agenda-shell" id="agenda-shell"></div>
+        <div class="list-shell" id="agenda-shell"></div>
       </section>
 
       <section role="tabpanel" id="panel-channels" aria-labelledby="view-tab-channels" class="stage-panel" hidden>
         <div class="channels-shell" id="channels-shell"></div>
       </section>
-    </main>
-  </div>
+    </section>
+  </main>
 
-  <!-- Event Detail Modal -->
-  <dialog id="event-dialog" closedby="any" aria-labelledby="event-dialog-title">
+  <!-- Notion-style Side Peek / Detail Modal -->
+  <dialog id="event-dialog" class="peek-dialog" closedby="any" aria-labelledby="event-dialog-title">
     <div class="dialog-head">
       <h2 id="event-dialog-title" class="dialog-title">Post details</h2>
       <button type="button" class="icon-btn" data-close-dialog="event-dialog" aria-label="Close">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
@@ -232,7 +193,8 @@
     <div class="dialog-head">
       <h2 id="day-dialog-title" class="dialog-title">Day schedule</h2>
       <button type="button" class="icon-btn" data-close-dialog="day-dialog" aria-label="Close">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
@@ -244,4 +206,5 @@
   <script type="module" src="/waves-bg.js"></script>
   <script type="module" src="/app.js"></script>
 </body>
+
 </html>

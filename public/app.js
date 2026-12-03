@@ -8,7 +8,7 @@ const DEPT_COLORS = {
 const FORMAT_LABELS = {
   reel: 'Reel',
   short: 'YT Short',
-  long_video: 'Long video'
+  long_video: 'Long Video'
 };
 
 const STATUS_LABELS = {
@@ -62,18 +62,16 @@ const initialToday = getTodayIso('Asia/Kolkata');
 const state = {
   activeView: 'month',
   month: initialToday.slice(0, 7),
-  miniMonth: initialToday.slice(0, 7),
   selectedDate: initialToday,
   todayIso: initialToday,
-  checkedDepts: new Set(['sexology', 'gynecology', 'general', 'orthopedic']),
+  activeDept: 'all',
   filters: {
     format: 'all',
     account_role: 'all',
     status: 'all',
     q: ''
   },
-  data: null,
-  sidebarOpen: window.innerWidth > 900
+  data: null
 };
 
 function safeHref(url) {
@@ -119,24 +117,6 @@ function el(tag, attrs = {}, children = []) {
   return node;
 }
 
-function createCheckIcon() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('width', '12');
-  svg.setAttribute('height', '12');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2.5');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  svg.setAttribute('aria-hidden', 'true');
-  const poly = document.createElementNS(ns, 'polyline');
-  poly.setAttribute('points', '20 6 9 17 4 12');
-  svg.appendChild(poly);
-  return svg;
-}
-
 function createExternalIcon() {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
@@ -176,7 +156,6 @@ function createThemeIcon(isDark) {
   svg.setAttribute('aria-hidden', 'true');
 
   if (isDark) {
-    // Sun icon to switch to Clinical Light
     const circle = document.createElementNS(ns, 'circle');
     circle.setAttribute('cx', '12');
     circle.setAttribute('cy', '12');
@@ -201,7 +180,6 @@ function createThemeIcon(isDark) {
       svg.appendChild(line);
     }
   } else {
-    // Moon icon to switch to Ocean Dark
     const path = document.createElementNS(ns, 'path');
     path.setAttribute('d', 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z');
     svg.appendChild(path);
@@ -213,14 +191,22 @@ function getCurrentTheme() {
   return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
 }
 
+let themeSwitchTimer = 0;
+
 function applyTheme(theme) {
   const normalized = theme === 'light' ? 'light' : 'dark';
   const root = document.documentElement;
+  if (themeSwitchTimer) {
+    window.clearTimeout(themeSwitchTimer);
+    themeSwitchTimer = 0;
+  }
   root.classList.add('is-theme-switching');
   root.setAttribute('data-theme', normalized);
-  // Flush computed styles atomically so transitioned controls never flash inverted contrast
   void root.offsetHeight;
-  root.classList.remove('is-theme-switching');
+  themeSwitchTimer = window.setTimeout(() => {
+    root.classList.remove('is-theme-switching');
+    themeSwitchTimer = 0;
+  }, 50);
   try {
     localStorage.setItem(THEME_STORAGE_KEY, normalized);
   } catch {
@@ -254,28 +240,10 @@ function addMonthsKey(monthKey, deltaMonths) {
   return dt.toISOString().slice(0, 7);
 }
 
-function getMondayOfWeek(isoDate) {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  const offset = (dt.getUTCDay() + 6) % 7;
-  return addDaysIso(isoDate, -offset);
-}
-
 function formatMonthTitle(monthKey) {
   const [y, m] = monthKey.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, 15));
   return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dt);
-}
-
-function formatWeekTitle(mondayIso) {
-  const sundayIso = addDaysIso(mondayIso, 6);
-  const [y1, m1, d1] = mondayIso.split('-').map(Number);
-  const [y2, m2, d2] = sundayIso.split('-').map(Number);
-  const startDt = new Date(Date.UTC(y1, m1 - 1, d1));
-  const endDt = new Date(Date.UTC(y2, m2 - 1, d2));
-  const startFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(startDt);
-  const endFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(endDt);
-  return `${startFmt} to ${endFmt}`;
 }
 
 function formatDayHeading(isoDate) {
@@ -330,35 +298,17 @@ function formatFullTime(isoTimestamp, timeZone = 'Asia/Kolkata') {
   }).format(dt);
 }
 
-function formatClockOnly(isoTimestamp, timeZone = 'Asia/Kolkata') {
-  const dt = new Date(isoTimestamp);
-  if (Number.isNaN(dt.getTime())) return '';
-  return new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    hour: 'numeric',
-    minute: '2-digit'
-  }).format(dt);
-}
-
-function getTimeInMinutes(isoTimestamp, timeZone = 'Asia/Kolkata') {
-  const dt = new Date(isoTimestamp);
-  if (Number.isNaN(dt.getTime())) return 600;
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone,
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
-  }).formatToParts(dt);
-  const h = Number(parts.find((p) => p.type === 'hour')?.value || 10);
-  const m = Number(parts.find((p) => p.type === 'minute')?.value || 0);
-  return h * 60 + m;
+function getActiveDepartments() {
+  if (!state.data) return [];
+  if (state.activeDept === 'all') return state.data.departments;
+  return state.data.departments.filter((d) => d.id === state.activeDept);
 }
 
 function getFilteredItems() {
   if (!state.data) return [];
   const q = state.filters.q.trim().toLowerCase();
   return state.data.items.filter((item) => {
-    if (!state.checkedDepts.has(item.department_id)) return false;
+    if (state.activeDept !== 'all' && item.department_id !== state.activeDept) return false;
     if (state.filters.format !== 'all') {
       if (state.filters.format === 'reels_combined') {
         if (item.format !== 'reel' && item.format !== 'short') return false;
@@ -378,9 +328,8 @@ function getFilteredItems() {
 }
 
 function hasAnyActiveFilter() {
-  if (!state.data) return false;
   return (
-    state.checkedDepts.size < state.data.departments.length ||
+    state.activeDept !== 'all' ||
     state.filters.format !== 'all' ||
     state.filters.account_role !== 'all' ||
     state.filters.status !== 'all' ||
@@ -411,8 +360,8 @@ async function fetchMonthData(monthKey) {
 
 function updateExportLink() {
   const params = new URLSearchParams({ month: state.month });
-  if (state.checkedDepts.size === 1) {
-    params.set('department', Array.from(state.checkedDepts)[0]);
+  if (state.activeDept !== 'all') {
+    params.set('department', state.activeDept);
   }
   if (state.filters.format !== 'all') params.set('format', state.filters.format);
   if (state.filters.account_role !== 'all') params.set('account_role', state.filters.account_role);
@@ -422,30 +371,24 @@ function updateExportLink() {
 
 function renderAll() {
   if (!state.data) return;
+  const monthTitle = formatMonthTitle(state.month);
   document.getElementById('org-title').textContent = 'TRH Content Calendar';
+  document.getElementById('page-heading').textContent = `${monthTitle} Content Calendar`;
+  document.getElementById('period-title').textContent = monthTitle;
   document.title = `${state.data.org.name} Content Calendar`;
-  updateHeaderPeriodTitle();
-  updateExportLink();
-  renderSidebar();
-  renderDeliveryOverview();
-  renderActiveStage();
-}
 
-function updateHeaderPeriodTitle() {
-  const elTitle = document.getElementById('period-title');
-  if (state.activeView === 'week') {
-    const mon = getMondayOfWeek(state.selectedDate);
-    elTitle.textContent = formatWeekTitle(mon);
-  } else {
-    elTitle.textContent = formatMonthTitle(state.month);
-  }
+  updateExportLink();
+  renderDeliveryOverview();
+  renderDeptPills();
+  document.getElementById('clear-filters-btn').hidden = !hasAnyActiveFilter();
+  renderActiveStage();
 }
 
 function renderDeliveryOverview() {
   const container = document.getElementById('delivery-overview');
   if (!container || !state.data) return;
 
-  const activeDepts = state.data.departments.filter((d) => state.checkedDepts.has(d.id));
+  const activeDepts = getActiveDepartments();
   const reelsPosted = activeDepts.reduce((sum, d) => sum + d.reels.posted, 0);
   const reelsTarget = activeDepts.reduce((sum, d) => sum + d.reels.target, 0);
   const longPosted = activeDepts.reduce((sum, d) => sum + d.longVideos.posted, 0);
@@ -464,8 +407,6 @@ function renderDeliveryOverview() {
     document.getElementById('filter-format').value = state.filters.format;
     if (state.activeView === 'channels' && state.filters.format !== 'all') {
       setActiveView('month');
-      renderSidebar();
-      renderDeliveryOverview();
       return;
     }
     renderAll();
@@ -476,22 +417,20 @@ function renderDeliveryOverview() {
     document.getElementById('filter-status').value = state.filters.status;
     if (state.activeView === 'channels' && state.filters.status !== 'all') {
       setActiveView('schedule');
-      renderSidebar();
-      renderDeliveryOverview();
       return;
     }
     renderAll();
   };
 
   const reelsSub =
-    activeDepts.length === 4
+    state.activeDept === 'all'
       ? '25 per dept (100/month across Personal IG, Dept IG & cross-posts)'
-      : `25 per dept (${reelsTarget}/month across selected departments)`;
+      : `25/month for ${activeDepts[0]?.name || 'department'}`;
 
   const longSub =
-    activeDepts.length === 4
+    state.activeDept === 'all'
       ? '1 per week per department (16/month)'
-      : `1 per week per department (${longTarget}/month)`;
+      : `1 per week for ${activeDepts[0]?.name || 'department'} (4/month)`;
 
   const queuedWord = queuedCount === 1 ? 'item' : 'items';
   const failedWord = failedCount === 1 ? 'item' : 'items';
@@ -599,7 +538,7 @@ function renderDeliveryOverview() {
         el('button', {
           type: 'button',
           className: 'text-action',
-          textContent: 'Reset filters',
+          textContent: 'Reset all filters',
           onClick: resetAllFilters
         })
       ])
@@ -609,170 +548,102 @@ function renderDeliveryOverview() {
   container.replaceChildren(...nodes);
 }
 
-function renderSidebar() {
-  renderMiniCalendar();
-  renderDepartmentChecklist();
-  renderQuotaSummary();
-  const hasFilter =
-    state.filters.format !== 'all' ||
-    state.filters.account_role !== 'all' ||
-    state.filters.status !== 'all' ||
-    state.filters.q.trim() !== '';
-  document.getElementById('clear-filters-btn').hidden = !hasFilter;
-  document.getElementById('select-all-depts-btn').hidden = state.checkedDepts.size === state.data.departments.length;
-}
+function renderDeptPills() {
+  const container = document.getElementById('dept-pills');
+  if (!container || !state.data) return;
 
-function renderMiniCalendar() {
-  const heading = document.getElementById('mini-cal-heading');
-  const grid = document.getElementById('mini-grid');
-  heading.textContent = formatMonthTitle(state.miniMonth);
-
-  const [y, m] = state.miniMonth.split('-').map(Number);
-  const firstDay = new Date(Date.UTC(y, m - 1, 1));
-  const startOffset = (firstDay.getUTCDay() + 6) % 7;
-  const gridStartIso = addDaysIso(`${state.miniMonth}-01`, -startOffset);
-
-  const activeDaySet = new Set(
-    getFilteredItems().map((item) => item.scheduled_at.slice(0, 10))
-  );
-
-  const nodes = [];
-  for (let i = 0; i < 42; i++) {
-    const dayIso = addDaysIso(gridStartIso, i);
-    const dayNum = Number(dayIso.slice(8, 10));
-    const isOutside = dayIso.slice(0, 7) !== state.miniMonth;
-    const isToday = dayIso === state.todayIso;
-    const isSelected = dayIso === state.selectedDate;
-    const hasItems = activeDaySet.has(dayIso);
-
-    const classes = ['mini-day'];
-    if (isOutside) classes.push('is-outside');
-    if (isToday) classes.push('is-today');
-    if (isSelected) classes.push('is-selected');
-    if (hasItems) classes.push('has-items');
-
-    nodes.push(
-      el('button', {
-        type: 'button',
-        className: classes.join(' '),
-        textContent: String(dayNum),
-        'aria-label': formatDayHeading(dayIso),
-        onClick: () => {
-          state.selectedDate = dayIso;
-          const clickedMonth = dayIso.slice(0, 7);
-          state.miniMonth = clickedMonth;
-          if (clickedMonth !== state.month) {
-            state.month = clickedMonth;
-            fetchMonthData(clickedMonth);
-          } else {
-            renderAll();
-          }
-          if (window.innerWidth <= 900) {
-            setSidebarOpen(false);
-          }
-        }
-      })
-    );
-  }
-  grid.replaceChildren(...nodes);
-}
-
-function renderDepartmentChecklist() {
-  const container = document.getElementById('dept-checklist');
-  const rows = state.data.departments.map((dept) => {
-    const checked = state.checkedDepts.has(dept.id);
-    const checkbox = el('input', {
-      type: 'checkbox',
-      checked,
-      style: `accent-color: ${DEPT_COLORS[dept.id] || 'var(--accent)'}`,
-      onChange: () => {
-        if (checkbox.checked) {
-          state.checkedDepts.add(dept.id);
-        } else {
-          state.checkedDepts.delete(dept.id);
-        }
+  const pills = [
+    el('button', {
+      type: 'button',
+      className: 'dept-pill-btn',
+      'aria-pressed': state.activeDept === 'all' ? 'true' : 'false',
+      onClick: () => {
+        state.activeDept = 'all';
         renderAll();
       }
-    });
-
-    return el('label', { className: 'dept-check' }, [
-      el('span', { className: 'dept-check-left' }, [
-        checkbox,
-        el('span', { className: 'dept-check-name', textContent: dept.name })
-      ]),
-      el('span', {
-        className: 'dept-check-meta',
-        textContent: `${dept.reels.posted}/${dept.reels.target}R  ${dept.longVideos.posted}/${dept.longVideos.target}L`
-      })
-    ]);
-  });
-  container.replaceChildren(...rows);
-}
-
-function renderQuotaSummary() {
-  const container = document.getElementById('quota-summary');
-  const activeDepts = state.data.departments.filter((d) => state.checkedDepts.has(d.id));
-  const reelsPosted = activeDepts.reduce((sum, d) => sum + d.reels.posted, 0);
-  const reelsTarget = activeDepts.reduce((sum, d) => sum + d.reels.target, 0);
-  const longPosted = activeDepts.reduce((sum, d) => sum + d.longVideos.posted, 0);
-  const longTarget = activeDepts.reduce((sum, d) => sum + d.longVideos.target, 0);
-
-  const reelsPct = reelsTarget > 0 ? Math.min(100, Math.round((reelsPosted / reelsTarget) * 100)) : 0;
-  const longPct = longTarget > 0 ? Math.min(100, Math.round((longPosted / longTarget) * 100)) : 0;
-
-  const filtered = getFilteredItems();
-  const postedLinksCount = filtered.filter((i) => i.status === 'posted' && safeHref(i.posted_url)).length;
-
-  container.replaceChildren(
-    el('div', { className: 'quota-row' }, [
-      el('div', { className: 'quota-row-top' }, [
-        el('span', { className: 'quota-label', textContent: 'Reels and Shorts' }),
-        el('span', { className: 'quota-ratio', textContent: `${reelsPosted} / ${reelsTarget}` })
-      ]),
-      el('div', { className: 'progress-track' }, [
-        el('div', { className: 'progress-fill', style: `width:${reelsPct}%` })
-      ]),
-      el('div', { className: 'quota-sub', textContent: '25 per department each month' })
+    }, [
+      el('span', { textContent: 'All' })
     ]),
-    el('div', { className: 'quota-row' }, [
-      el('div', { className: 'quota-row-top' }, [
-        el('span', { className: 'quota-label', textContent: 'Weekly Long Videos' }),
-        el('span', { className: 'quota-ratio', textContent: `${longPosted} / ${longTarget}` })
-      ]),
-      el('div', { className: 'progress-track' }, [
-        el('div', { className: 'progress-fill', style: `width:${longPct}%` })
-      ]),
-      el('div', { className: 'quota-sub', textContent: `${postedLinksCount} live links ready to watch` })
-    ])
-  );
+    ...state.data.departments.map((dept) => {
+      const isSelected = state.activeDept === dept.id;
+      return el(
+        'button',
+        {
+          type: 'button',
+          className: 'dept-pill-btn',
+          'aria-pressed': isSelected ? 'true' : 'false',
+          onClick: () => {
+            state.activeDept = isSelected ? 'all' : dept.id;
+            renderAll();
+          }
+        },
+        [
+          el('span', {
+            className: 'event-dot',
+            style: `background: ${DEPT_COLORS[dept.id] || 'var(--accent)'}`
+          }),
+          el('span', { textContent: dept.name })
+        ]
+      );
+    })
+  ];
+
+  container.replaceChildren(...pills);
 }
 
 function renderActiveStage() {
   if (state.activeView === 'month') renderMonthGrid();
-  else if (state.activeView === 'week') renderWeekGrid();
-  else if (state.activeView === 'schedule') renderScheduleAgenda();
+  else if (state.activeView === 'schedule') renderScheduleList();
   else if (state.activeView === 'channels') renderChannelsView();
 }
 
-function buildEventPill(item) {
+function buildCalendarCard(item) {
   const tz = state.data.org.timezone || 'Asia/Kolkata';
   const timeText = formatCompactTime(item.scheduled_at, tz);
-  return el(
-    'button',
-    {
-      type: 'button',
-      className: 'event-pill',
-      dataset: { dept: item.department_id, status: item.status },
-      title: `${item.department_name}: ${item.title} (${STATUS_LABELS[item.status] || item.status})`,
-      onClick: () => openEventDialog(item)
-    },
-    [
-      el('span', { className: 'event-dot', 'aria-hidden': 'true' }),
-      el('span', { className: 'event-time', textContent: timeText }),
-      el('span', { className: 'event-text', textContent: item.title }),
-      item.status === 'posted' ? el('span', { className: 'event-state-icon' }, createCheckIcon()) : null
-    ]
-  );
+  const liveHref = safeHref(item.posted_url);
+  const cardStatusText = item.status === 'posted' ? 'Live' : (STATUS_LABELS[item.status] || item.status);
+
+  return el('div', { className: 'cal-card', dataset: { dept: item.department_id, status: item.status } }, [
+    el(
+      'button',
+      {
+        type: 'button',
+        className: 'cal-card-open',
+        onClick: () => openEventDialog(item)
+      },
+      [
+        el('span', { className: 'cal-card-title', textContent: item.title }),
+        el('span', { className: 'cal-card-meta' }, [
+          el('span', { className: 'cal-card-dept-wrap' }, [
+            el('span', {
+              className: 'event-dot',
+              style: `background: ${DEPT_COLORS[item.department_id] || 'var(--accent)'}`
+            }),
+            el('span', { className: 'cal-card-dept', textContent: item.department_name })
+          ]),
+          el('span', { textContent: timeText })
+        ])
+      ]
+    ),
+    el('div', { className: 'cal-card-foot' }, [
+      el('span', { className: 'status-label', dataset: { status: item.status } }, [
+        el('span', { className: 'status-dot' }),
+        el('span', { textContent: cardStatusText })
+      ]),
+      liveHref
+        ? el(
+            'a',
+            {
+              className: 'cal-card-watch',
+              href: liveHref,
+              target: '_blank',
+              rel: 'noopener noreferrer'
+            },
+            [el('span', { textContent: 'Watch Live' }), createExternalIcon()]
+          )
+        : el('span', { className: 'month-day-count', textContent: FORMAT_LABELS[item.format] || item.format })
+    ])
+  ]);
 }
 
 function renderMonthGrid() {
@@ -819,14 +690,17 @@ function renderMonthGrid() {
     cells.push(
       el('div', { className: cellClasses.join(' ') }, [
         el('div', { className: 'month-day-head' }, [
-          el('span', { className: 'month-day-num', textContent: dayLabel })
+          el('span', { className: 'month-day-num', textContent: dayLabel }),
+          dayItems.length > 0
+            ? el('span', { className: 'month-day-count', textContent: `${dayItems.length} ${dayItems.length === 1 ? 'post' : 'posts'}` })
+            : null
         ]),
-        ...visibleItems.map(buildEventPill),
+        ...visibleItems.map(buildCalendarCard),
         overflowCount > 0
           ? el('button', {
               type: 'button',
               className: 'more-btn',
-              textContent: `+${overflowCount} more`,
+              textContent: `+${overflowCount} more on ${dayLabel}`,
               onClick: () => openDayDialog(dayIso, dayItems)
             })
           : null
@@ -837,100 +711,7 @@ function renderMonthGrid() {
   grid.replaceChildren(...cells);
 }
 
-function renderWeekGrid() {
-  const head = document.getElementById('week-head');
-  const body = document.getElementById('week-body');
-  const tz = state.data.org.timezone || 'Asia/Kolkata';
-  const mondayIso = getMondayOfWeek(state.selectedDate);
-  const weekDays = Array.from({ length: 7 }, (_, i) => addDaysIso(mondayIso, i));
-
-  const headNodes = [
-    el('div', { className: 'week-gutter-head', textContent: 'IST' }),
-    ...weekDays.map((dayIso) => {
-      const [y, m, d] = dayIso.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d));
-      const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(dt);
-      const isToday = dayIso === state.todayIso;
-      return el('div', { className: `week-day-col-head ${isToday ? 'is-today' : ''}` }, [
-        el('span', { className: 'week-day-name', textContent: weekday }),
-        el('span', { className: 'week-day-num', textContent: String(d) })
-      ]);
-    })
-  ];
-  head.replaceChildren(...headNodes);
-
-  const START_HOUR = 9;
-  const END_HOUR = 21;
-  const PX_PER_HOUR = 60;
-  const gutterLabels = [];
-  for (let h = START_HOUR; h <= END_HOUR; h++) {
-    const label = h === 12 ? '12 PM' : h > 12 ? `${h - 12} PM` : `${h} AM`;
-    gutterLabels.push(el('div', { className: 'week-hour-label', textContent: label }));
-  }
-
-  const items = getFilteredItems();
-  const dayLanes = weekDays.map((dayIso) => {
-    const dayItems = items
-      .filter((item) => item.scheduled_at.slice(0, 10) === dayIso)
-      .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at));
-
-    const slots = new Map();
-    for (const item of dayItems) {
-      const mins = getTimeInMinutes(item.scheduled_at, tz);
-      const bucket = Math.floor(mins / 45);
-      if (!slots.has(bucket)) slots.set(bucket, []);
-      slots.get(bucket).push(item);
-    }
-
-    const eventNodes = [];
-    for (const group of slots.values()) {
-      const count = group.length;
-      group.forEach((item, idx) => {
-        const mins = Math.max(START_HOUR * 60, Math.min(END_HOUR * 60, getTimeInMinutes(item.scheduled_at, tz)));
-        const topPx = ((mins - START_HOUR * 60) / 60) * PX_PER_HOUR;
-        const heightPx = 46;
-        const widthPct = 100 / count;
-        const leftPct = idx * widthPct;
-
-        eventNodes.push(
-          el(
-            'button',
-            {
-              type: 'button',
-              className: 'week-event',
-              dataset: { dept: item.department_id, status: item.status },
-              style: `top:${topPx}px; height:${heightPx}px; left:calc(${leftPct}% + 2px); width:calc(${widthPct}% - 4px);`,
-              title: `${item.department_name}: ${item.title}`,
-              onClick: () => openEventDialog(item)
-            },
-            [
-              el('div', { className: 'week-event-title', textContent: item.title }),
-              el('div', { className: 'week-event-meta' }, [
-                el('span', { textContent: formatCompactTime(item.scheduled_at, tz) }),
-                el('span', { textContent: item.department_name }),
-                item.status === 'posted' ? createCheckIcon() : null
-              ])
-            ]
-          )
-        );
-      });
-    }
-
-    return el('div', { className: dayIso === state.todayIso ? 'week-day-lane is-today' : 'week-day-lane' }, eventNodes);
-  });
-
-  const hourRows = Array.from({ length: END_HOUR - START_HOUR + 1 }, () =>
-    el('div', { className: 'week-hour-row' })
-  );
-
-  body.replaceChildren(
-    el('div', { className: 'week-hour-grid', 'aria-hidden': 'true' }, hourRows),
-    el('div', { className: 'week-time-gutter' }, gutterLabels),
-    ...dayLanes
-  );
-}
-
-function renderScheduleAgenda() {
+function renderScheduleList() {
   const shell = document.getElementById('agenda-shell');
   const items = getFilteredItems();
   const tz = state.data.org.timezone || 'Asia/Kolkata';
@@ -940,84 +721,83 @@ function renderScheduleAgenda() {
     return;
   }
 
-  const byDate = new Map();
-  for (const item of items) {
-    const dayIso = item.scheduled_at.slice(0, 10);
-    if (!byDate.has(dayIso)) byDate.set(dayIso, []);
-    byDate.get(dayIso).push(item);
-  }
-
-  const groups = Array.from(byDate.entries()).map(([dayIso, dayItems]) => {
-    const [y, m, d] = dayIso.split('-').map(Number);
-    const dt = new Date(Date.UTC(y, m - 1, d));
-    const dayLabel = new Intl.DateTimeFormat('en-US', { month: 'short', weekday: 'short', timeZone: 'UTC' }).format(dt);
-    const isToday = dayIso === state.todayIso;
-
-    const rows = dayItems.map((item) => {
-      const liveHref = safeHref(item.posted_url);
-      const roleLabel = getRoleLabel(item);
-      return el('div', { className: 'agenda-row' }, [
-        el('div', { className: 'agenda-time', textContent: formatClockOnly(item.scheduled_at, tz) }),
-        el('div', { className: 'agenda-main' }, [
-          el(
-            'button',
-            {
-              type: 'button',
-              className: 'agenda-title-btn',
-              onClick: () => openEventDialog(item)
-            },
-            [
-              el('span', {
-                className: 'event-dot',
-                style: `background: ${DEPT_COLORS[item.department_id] || 'var(--accent)'}`
-              }),
-              el('span', { textContent: item.title })
-            ]
-          ),
-          el('div', {
-            className: 'agenda-sub',
-            textContent: `${item.department_name}, ${roleLabel} (${item.account_handle}), ${FORMAT_LABELS[item.format] || item.format}`
-          })
-        ]),
+  const rows = items.map((item) => {
+    const liveHref = safeHref(item.posted_url);
+    const roleLabel = getRoleLabel(item);
+    return el('tr', {}, [
+      el('th', { scope: 'row' }, [
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'agenda-title-btn',
+            onClick: () => openEventDialog(item)
+          },
+          [
+            el('span', {
+              className: 'event-dot',
+              style: `background: ${DEPT_COLORS[item.department_id] || 'var(--accent)'}`
+            }),
+            el('span', { textContent: item.title })
+          ]
+        )
+      ]),
+      el('td', { textContent: item.department_name }),
+      el('td', {}, [
+        el('span', { textContent: roleLabel }),
+        el('span', { className: 'table-sub', textContent: item.account_handle })
+      ]),
+      el('td', { className: 'tabular', textContent: `${FORMAT_LABELS[item.format] || item.format} · W${item.week_of_month}` }),
+      el('td', { className: 'tabular', textContent: formatFullTime(item.scheduled_at, tz) }),
+      el('td', {}, [
         el('span', { className: 'status-label', dataset: { status: item.status } }, [
           el('span', { className: 'status-dot' }),
           el('span', { textContent: STATUS_LABELS[item.status] || item.status })
-        ]),
+        ])
+      ]),
+      el('td', {}, [
         liveHref
           ? el(
-              'a',
-              {
-                className: 'watch-link',
-                href: liveHref,
-                target: '_blank',
-                rel: 'noopener noreferrer'
-              },
-              [el('span', { textContent: 'Watch Live Post' }), createExternalIcon()]
-            )
+            'a',
+            {
+              className: 'watch-link',
+              href: liveHref,
+              target: '_blank',
+              rel: 'noopener noreferrer'
+            },
+            [el('span', { textContent: 'Watch Live Post' }), createExternalIcon()]
+          )
           : el('button', {
-              type: 'button',
-              className: 'text-action',
-              textContent: 'Details',
-              onClick: () => openEventDialog(item)
-            })
-      ]);
-    });
-
-    return el('div', { className: 'agenda-day-group' }, [
-      el('div', { className: `agenda-date-col ${isToday ? 'is-today' : ''}` }, [
-        el('span', { className: 'agenda-date-num', textContent: String(d) }),
-        el('span', { className: 'agenda-date-label', textContent: dayLabel })
-      ]),
-      el('div', { className: 'agenda-items' }, rows)
+            type: 'button',
+            className: 'text-action',
+            textContent: 'Details',
+            onClick: () => openEventDialog(item)
+          })
+      ])
     ]);
   });
 
-  shell.replaceChildren(...groups);
+  const table = el('table', { className: 'notion-table' }, [
+    el('thead', {}, [
+      el('tr', {}, [
+        el('th', { scope: 'col', textContent: 'Video Title' }),
+        el('th', { scope: 'col', textContent: 'Department' }),
+        el('th', { scope: 'col', textContent: 'Channel' }),
+        el('th', { scope: 'col', textContent: 'Format' }),
+        el('th', { scope: 'col', textContent: 'Scheduled' }),
+        el('th', { scope: 'col', textContent: 'Status' }),
+        el('th', { scope: 'col', textContent: 'Live Post' })
+      ])
+    ]),
+    el('tbody', {}, rows)
+  ]);
+
+  shell.replaceChildren(table);
 }
 
 function renderChannelsView() {
   const shell = document.getElementById('channels-shell');
-  const activeDepts = state.data.departments.filter((d) => state.checkedDepts.has(d.id));
+  const activeDepts = getActiveDepartments();
   const tz = state.data.org.timezone || 'Asia/Kolkata';
 
   if (activeDepts.length === 0) {
@@ -1036,6 +816,8 @@ function renderChannelsView() {
   const sections = activeDepts.map((dept) => {
     const deptAccounts = state.data.accounts.filter((a) => a.department_id === dept.id);
     const weeklySlots = Array.isArray(dept.longVideos?.weeklySlots) ? dept.longVideos.weeklySlots : [];
+    const reelsPct = dept.reels.target > 0 ? Math.min(100, Math.round((dept.reels.posted / dept.reels.target) * 100)) : 0;
+    const longPct = dept.longVideos.target > 0 ? Math.min(100, Math.round((dept.longVideos.posted / dept.longVideos.target) * 100)) : 0;
 
     const weekNodes = weeklySlots.map((slot) => {
       const slotHref = safeHref(slot.postedUrl);
@@ -1052,15 +834,15 @@ function renderChannelsView() {
         ]),
         slot.title && matchedItem
           ? el('button', {
-              type: 'button',
-              className: 'weekly-slot-title-btn',
-              textContent: slot.title,
-              onClick: () => openEventDialog(matchedItem)
-            })
+            type: 'button',
+            className: 'weekly-slot-title-btn',
+            textContent: slot.title,
+            onClick: () => openEventDialog(matchedItem)
+          })
           : el('span', {
-              className: 'weekly-slot-date',
-              textContent: slot.title || 'Slot open for scheduling'
-            }),
+            className: 'weekly-slot-date',
+            textContent: slot.title || 'Slot open for scheduling'
+          }),
         el('div', { className: 'weekly-slot-foot' }, [
           el('span', {
             className: 'weekly-slot-date',
@@ -1068,15 +850,15 @@ function renderChannelsView() {
           }),
           slotHref
             ? el(
-                'a',
-                {
-                  className: 'watch-link-subtle',
-                  href: slotHref,
-                  target: '_blank',
-                  rel: 'noopener noreferrer'
-                },
-                [el('span', { textContent: 'Watch Live Post' }), createExternalIcon()]
-              )
+              'a',
+              {
+                className: 'watch-link-subtle',
+                href: slotHref,
+                target: '_blank',
+                rel: 'noopener noreferrer'
+              },
+              [el('span', { textContent: 'Watch Live Post' }), createExternalIcon()]
+            )
             : null
         ])
       ]);
@@ -1097,15 +879,15 @@ function renderChannelsView() {
         el('div', { className: 'channel-role-desc', textContent: roleDesc }),
         profileHref
           ? el(
-              'a',
-              {
-                className: 'channel-handle',
-                href: profileHref,
-                target: '_blank',
-                rel: 'noopener noreferrer'
-              },
-              [el('span', { textContent: acc.handle }), createExternalIcon()]
-            )
+            'a',
+            {
+              className: 'channel-handle',
+              href: profileHref,
+              target: '_blank',
+              rel: 'noopener noreferrer'
+            },
+            [el('span', { textContent: acc.handle }), createExternalIcon()]
+          )
           : el('div', { className: 'channel-handle', textContent: acc.handle }),
         el('div', {
           className: 'channel-counts',
@@ -1114,18 +896,18 @@ function renderChannelsView() {
         el('div', { className: 'channel-latest' }, [
           latestHref
             ? [
-                el('span', { className: 'channel-latest-title', textContent: acc.latestPosted.title }),
-                el(
-                  'a',
-                  {
-                    className: 'watch-link-subtle',
-                    href: latestHref,
-                    target: '_blank',
-                    rel: 'noopener noreferrer'
-                  },
-                  [el('span', { textContent: 'Watch Live Post' }), createExternalIcon()]
-                )
-              ]
+              el('span', { className: 'channel-latest-title', textContent: acc.latestPosted.title }),
+              el(
+                'a',
+                {
+                  className: 'watch-link-subtle',
+                  href: latestHref,
+                  target: '_blank',
+                  rel: 'noopener noreferrer'
+                },
+                [el('span', { textContent: 'Watch Live Post' }), createExternalIcon()]
+              )
+            ]
             : el('span', { textContent: 'Upcoming slots scheduled this month' })
         ].flat())
       ]);
@@ -1143,10 +925,20 @@ function renderChannelsView() {
           ]),
           el('span', { className: 'channel-dept-lead', textContent: dept.lead_doctor })
         ]),
-        el('span', {
-          className: 'channel-dept-quota',
-          textContent: `Goal: ${dept.reels.posted} / ${dept.reels.target} Reels & Shorts  ·  ${dept.longVideos.posted} / ${dept.longVideos.target} Weekly Long Videos`
-        })
+        el('div', { className: 'channel-dept-goals' }, [
+          el('div', { className: 'dept-goal-meter' }, [
+            el('span', { textContent: `Reels & Shorts: ${dept.reels.posted} / ${dept.reels.target}` }),
+            el('div', { className: 'progress-track' }, [
+              el('div', { className: 'progress-fill', style: `width:${reelsPct}%` })
+            ])
+          ]),
+          el('div', { className: 'dept-goal-meter' }, [
+            el('span', { textContent: `Long Videos: ${dept.longVideos.posted} / ${dept.longVideos.target}` }),
+            el('div', { className: 'progress-track' }, [
+              el('div', { className: 'progress-fill', style: `width:${longPct}%` })
+            ])
+          ])
+        ])
       ]),
       weeklySlots.length > 0
         ? el('div', { className: 'weekly-band-label', textContent: 'Weekly Long Videos (Weeks 1 to 4)' })
@@ -1162,7 +954,7 @@ function renderChannelsView() {
 function buildEmptyState() {
   return el('div', { className: 'empty-state' }, [
     el('h3', { textContent: 'No scheduled videos match these filters' }),
-    el('p', { textContent: 'Turn on all departments in the left panel or reset your active filters.' }),
+    el('p', { textContent: 'Select All Departments or reset your active filters to see the full schedule.' }),
     el('button', {
       type: 'button',
       className: 'btn btn-ghost',
@@ -1185,33 +977,33 @@ function openEventDialog(item) {
 
   const liveCallout = liveHref
     ? el('div', { className: 'dialog-live-callout' }, [
-        el('span', {
-          className: 'dialog-live-copy',
-          textContent: `Live post published on ${PLATFORM_LABELS[item.platform] || roleLabel}`
-        }),
-        el(
-          'a',
-          {
-            className: 'btn btn-primary',
-            href: liveHref,
-            target: '_blank',
-            rel: 'noopener noreferrer'
-          },
-          [el('span', { textContent: 'Watch Live Post' }), createExternalIcon()]
-        )
-      ])
+      el('span', {
+        className: 'dialog-live-copy',
+        textContent: `Live post published on ${PLATFORM_LABELS[item.platform] || roleLabel}`
+      }),
+      el(
+        'a',
+        {
+          className: 'btn btn-primary',
+          href: liveHref,
+          target: '_blank',
+          rel: 'noopener noreferrer'
+        },
+        [el('span', { textContent: 'Watch Live Post' }), createExternalIcon()]
+      )
+    ])
     : null;
 
   const channelNode = profileHref
     ? el(
-        'a',
-        {
-          href: profileHref,
-          target: '_blank',
-          rel: 'noopener noreferrer'
-        },
-        `${roleLabel} (${item.account_handle})`
-      )
+      'a',
+      {
+        href: profileHref,
+        target: '_blank',
+        rel: 'noopener noreferrer'
+      },
+      `${roleLabel} (${item.account_handle})`
+    )
     : `${roleLabel} (${item.account_handle})`;
 
   const dl = el('dl', { className: 'detail-dl' }, [
@@ -1253,7 +1045,6 @@ function openDayDialog(dayIso, dayItems) {
   const dialog = document.getElementById('day-dialog');
   const titleEl = document.getElementById('day-dialog-title');
   const body = document.getElementById('day-dialog-body');
-  const tz = state.data.org.timezone || 'Asia/Kolkata';
 
   titleEl.textContent = formatDayHeading(dayIso);
 
@@ -1261,18 +1052,14 @@ function openDayDialog(dayIso, dayItems) {
     'div',
     { className: 'day-list' },
     dayItems.map((item) => {
-      const pill = buildEventPill(item);
-      pill.addEventListener('click', () => {
-        dialog.close();
-      });
-      return el('div', { className: 'day-list-item' }, [
-        pill,
-        el('div', {
-          className: 'agenda-sub',
-          style: 'padding: 0.25rem 0.4375rem 0;',
-          textContent: `${item.department_name}, ${getRoleLabel(item)} (${formatClockOnly(item.scheduled_at, tz)})`
-        })
-      ]);
+      const card = buildCalendarCard(item);
+      const openBtn = card.querySelector('.cal-card-open');
+      if (openBtn) {
+        openBtn.addEventListener('click', () => {
+          dialog.close();
+        });
+      }
+      return card;
     })
   );
 
@@ -1292,26 +1079,12 @@ function setActiveView(viewName) {
     }
   }
   if (state.data) {
-    updateHeaderPeriodTitle();
-    renderActiveStage();
+    renderAll();
   }
 }
 
-function setSidebarOpen(open) {
-  state.sidebarOpen = open;
-  const shell = document.getElementById('cal-shell');
-  const sidebar = document.getElementById('cal-sidebar');
-  const btn = document.getElementById('sidebar-toggle-btn');
-  const backdrop = document.getElementById('drawer-backdrop');
-  const isMobile = window.innerWidth <= 900;
-  shell.classList.toggle('is-sidebar-collapsed', !open);
-  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  backdrop.hidden = !(open && isMobile);
-  if (sidebar) sidebar.inert = isMobile && !open;
-}
-
 function resetAllFilters() {
-  state.checkedDepts = new Set(['sexology', 'gynecology', 'general', 'orthopedic']);
+  state.activeDept = 'all';
   state.filters = { format: 'all', account_role: 'all', status: 'all', q: '' };
   document.getElementById('search-input').value = '';
   document.getElementById('filter-format').value = 'all';
@@ -1344,25 +1117,11 @@ function setupDialogs() {
   });
 }
 
-function stepMainPeriod(direction) {
-  if (state.activeView === 'week') {
-    const nextSelected = addDaysIso(state.selectedDate, direction * 7);
-    state.selectedDate = nextSelected;
-    const nextMonth = nextSelected.slice(0, 7);
-    state.miniMonth = nextMonth;
-    if (nextMonth !== state.month) {
-      state.month = nextMonth;
-      fetchMonthData(nextMonth);
-      return;
-    }
-    renderAll();
-  } else {
-    const nextMonth = addMonthsKey(state.month, direction);
-    state.month = nextMonth;
-    state.miniMonth = nextMonth;
-    state.selectedDate = `${nextMonth}-01`;
-    fetchMonthData(nextMonth);
-  }
+function stepMonth(direction) {
+  const nextMonth = addMonthsKey(state.month, direction);
+  state.month = nextMonth;
+  state.selectedDate = `${nextMonth}-01`;
+  fetchMonthData(nextMonth);
 }
 
 function bindEvents() {
@@ -1373,34 +1132,9 @@ function bindEvents() {
     });
   }
 
-  document.getElementById('sidebar-toggle-btn').addEventListener('click', () => {
-    setSidebarOpen(!state.sidebarOpen);
-  });
-  document.getElementById('drawer-backdrop').addEventListener('click', () => {
-    setSidebarOpen(false);
-    document.getElementById('sidebar-toggle-btn').focus();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.sidebarOpen && window.innerWidth <= 900) {
-      setSidebarOpen(false);
-      document.getElementById('sidebar-toggle-btn').focus();
-    }
-  });
-  let wasMobile = window.innerWidth <= 900;
-  window.addEventListener('resize', () => {
-    const isNowMobile = window.innerWidth <= 900;
-    if (isNowMobile !== wasMobile) {
-      wasMobile = isNowMobile;
-      setSidebarOpen(!isNowMobile);
-    } else {
-      setSidebarOpen(state.sidebarOpen);
-    }
-  });
-
   document.getElementById('today-btn').addEventListener('click', () => {
     const todayMonth = state.todayIso.slice(0, 7);
     state.selectedDate = state.todayIso;
-    state.miniMonth = todayMonth;
     if (todayMonth !== state.month) {
       state.month = todayMonth;
       fetchMonthData(todayMonth);
@@ -1409,17 +1143,8 @@ function bindEvents() {
     }
   });
 
-  document.getElementById('prev-period-btn').addEventListener('click', () => stepMainPeriod(-1));
-  document.getElementById('next-period-btn').addEventListener('click', () => stepMainPeriod(1));
-
-  document.getElementById('mini-prev-btn').addEventListener('click', () => {
-    state.miniMonth = addMonthsKey(state.miniMonth, -1);
-    renderMiniCalendar();
-  });
-  document.getElementById('mini-next-btn').addEventListener('click', () => {
-    state.miniMonth = addMonthsKey(state.miniMonth, 1);
-    renderMiniCalendar();
-  });
+  document.getElementById('prev-period-btn').addEventListener('click', () => stepMonth(-1));
+  document.getElementById('next-period-btn').addEventListener('click', () => stepMonth(1));
 
   const tablist = document.getElementById('view-tablist');
   const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
@@ -1467,10 +1192,6 @@ function bindEvents() {
     renderAll();
   });
 
-  document.getElementById('select-all-depts-btn').addEventListener('click', () => {
-    state.checkedDepts = new Set(['sexology', 'gynecology', 'general', 'orthopedic']);
-    renderAll();
-  });
   document.getElementById('clear-filters-btn').addEventListener('click', resetAllFilters);
   document.getElementById('retry-load-btn').addEventListener('click', () => fetchMonthData(state.month));
 }
@@ -1480,13 +1201,11 @@ function init() {
   const urlMonth = params.get('month');
   if (urlMonth && /^\d{4}-\d{2}$/.test(urlMonth)) {
     state.month = urlMonth;
-    state.miniMonth = urlMonth;
     state.selectedDate = `${urlMonth}-01`;
   }
 
   applyTheme(getCurrentTheme());
   setupDialogs();
-  setSidebarOpen(state.sidebarOpen);
   bindEvents();
   setActiveView('month');
   fetchMonthData(state.month);

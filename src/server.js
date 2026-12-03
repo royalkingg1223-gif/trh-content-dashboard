@@ -889,6 +889,12 @@ export function createServer({ db, publicDir }) {
         return sendError(res, 404, 'API endpoint not found.');
       }
 
+      // Avoid noisy browser 404s for favicon.ico when SVG favicon is served
+      if (method === 'GET' && pathname === '/favicon.ico') {
+        res.writeHead(204, { 'X-Content-Type-Options': 'nosniff' });
+        return res.end();
+      }
+
       // Static asset delivery from publicDir
       let reqPath = pathname;
       if (reqPath === '/') reqPath = '/index.html';
