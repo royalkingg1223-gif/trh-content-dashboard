@@ -1,0 +1,13 @@
+{
+  "name": "trh-content-dashboard",
+  "version": "1.0.0",
+  "description": "Client-ready multi-department social content delivery & zero-ML Grok Bot webhook tracking dashboard for TRH (4 departments, 16 accounts).",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

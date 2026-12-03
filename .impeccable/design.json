@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T13:12:00+05:30",
+  "title": "Design System: TRH Content Calendar",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Ocean Cyan (Dark)",
+        "canonical": "#5ad2f4",
+        "tonalRamp": ["#031c26", "#083042", "#0f4e6b", "#1b6ca8", "#5ad2f4", "#83e0fa", "#baefff", "#eaf9ff"]
+      },
+      "primary-light": {
+        "role": "primary",
+        "displayName": "Clinical Cerulean (Light)",
+        "canonical": "#1b6ca8",
+        "tonalRamp": ["#06202c", "#0f3d61", "#145585", "#1b6ca8", "#3b8bc4", "#72b3e0", "#c2e2f7", "#eaf9ff"]
+      },
+      "ocean-abyss": {
+        "role": "neutral",
+        "displayName": "Ocean Abyss",
+        "canonical": "#031c26",
+        "tonalRamp": ["#021219", "#031c26", "#081924", "#091e2c", "#113246", "#18415a", "#2b5f7d", "#4b6c80"]
+      },
+      "light-cell": {
+        "role": "neutral",
+        "displayName": "Porcelain Surface",
+        "canonical": "rgba(255, 255, 255, 0.94)",
+        "tonalRamp": ["#b6d6ea", "#d8eaf4", "#e1f0fa", "#e6f4fc", "#edf6fc", "#f2f9fd", "#fafdff", "#ffffff"]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Ice Ink (Dark)",
+        "canonical": "#eaf9ff",
+        "tonalRamp": ["#4b6c80", "#8fb6c9", "#b0d1e2", "#cbe6f2", "#eaf9ff", "#f4fcff", "#ffffff", "#ffffff"]
+      },
+      "ink-light-primary": {
+        "role": "neutral",
+        "displayName": "Deep Clinical Ink (Light)",
+        "canonical": "#06202c",
+        "tonalRamp": ["#03131a", "#06202c", "#123446", "#244659", "#4b6c80", "#7393a7", "#a5c0d0", "#d8eaf4"]
+      },
+      "dept-sexology": {
+        "role": "secondary",
+        "displayName": "Sexology Ocean Cyan",
+        "canonical": "#5ad2f4",
+        "tonalRamp": ["#031c26", "#0a3444", "#0e7490", "#149ec2", "#5ad2f4", "#83e0fa", "#c8f3ff", "#eaf9ff"]
+      },
+      "dept-gynecology": {
+        "role": "secondary",
+        "displayName": "Gynecology Cerulean",
+        "canonical": "#60a5fa",
+        "tonalRamp": ["#0c213f", "#112d52", "#1b6ca8", "#2563eb", "#60a5fa", "#93c5fd", "#dbeafe", "#eff6ff"]
+      },
+      "dept-general": {
+        "role": "tertiary",
+        "displayName": "General Medicine Indigo",
+        "canonical": "#a78bfa",
+        "tonalRamp": ["#1d173d", "#261f4a", "#43357a", "#5b4b9e", "#a78bfa", "#c4b5fd", "#ede9fe", "#f5f3ff"]
+      },
+      "dept-orthopedic": {
+        "role": "tertiary",
+        "displayName": "Orthopedic Warm Amber",
+        "canonical": "#fbbf24",
+        "tonalRamp": ["#2d1d06", "#3a280e", "#853b06", "#b45309", "#fbbf24", "#fcd34d", "#fef3c7", "#fffbeb"]
+      },
+      "status-failed": {
+        "role": "neutral",
+        "displayName": "Rescheduling Rose",
+        "canonical": "#fb7185",
+        "tonalRamp": ["#4c0519", "#9f1239", "#be123c", "#e11d48", "#fb7185", "#fda4af", "#fecdd3", "#fff1f2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Header Wordmark", "purpose": "Header bar brand title only (22px)." },
+      "headline": { "displayName": "Section & Period Title", "purpose": "Calendar period header, dialog titles, department sections (18px)." },
+      "body": { "displayName": "Workspace Body", "purpose": "Overview metrics, sidebar headings, buttons, inputs, agenda titles, channel handles (14px)." },
+      "label": { "displayName": "Schedule Pill & Meta", "purpose": "Calendar pills, short times, status labels, Week 1-4 slots, quota counts (13px minimum)." }
+    },
+    "shadows": [
+      {
+        "name": "modal-elevation",
+        "value": "0 24px 64px rgba(0, 0, 0, 0.34)",
+        "purpose": "Modal dialog separation over blurred modal backdrop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-snappy",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Button fills, drawer slide-in below 900px, dialog reveal, and tab state transitions."
+      }
+    ],
+    "breakpoints": [
+      { "name": "tablet-wrap", "value": "1180px" },
+      { "name": "drawer-sidebar", "value": "900px" },
+      { "name": "mobile-stack", "value": "680px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-emphasis action such as Export CSV and Watch Live Post.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Watch Live Post</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-block-size: 36px; padding: 6px 13px; border: 1px solid transparent; border-radius: 6px; background: var(--accent, #5ad2f4); color: var(--accent-ink, #031c26); font-family: \"Public Sans\", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-primary:hover { background: var(--accent-hover, #83e0fa); color: var(--accent-ink, #031c26); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #5ad2f4); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost & Theme Toggle Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary navigation action such as Today, Light/Dark theme switch, or modal Close.",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\">Light</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-block-size: 36px; padding: 6px 13px; border: 1px solid var(--border, rgba(90, 210, 244, 0.15)); border-radius: 6px; background: var(--surface-elevated, rgba(17, 50, 70, 0.92)); color: var(--text, #eaf9ff); font-family: \"Public Sans\", system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-ghost:hover { background: var(--surface-hover, rgba(24, 65, 90, 0.94)); border-color: var(--border-strong, rgba(90, 210, 244, 0.32)); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--accent, #5ad2f4); outline-offset: 2px; }"
+    },
+    {
+      "name": "Monthly Delivery Overview Strip",
+      "kind": "nav",
+      "description": "Above-calendar executive summary bar with interactive format and status filters.",
+      "html": "<div class=\"ds-overview\"><button class=\"ds-overview-item\" type=\"button\" aria-pressed=\"true\"><span class=\"ds-overview-head\"><span>Reels &amp; Shorts</span><span class=\"ds-overview-val\">13 / 100 live</span></span><span class=\"ds-overview-sub\">25 per dept (100/month across Personal IG, Dept IG &amp; cross-posts)</span></button><button class=\"ds-overview-item\" type=\"button\" aria-pressed=\"false\"><span class=\"ds-overview-head\"><span>Weekly Long Videos</span><span class=\"ds-overview-val\">1 / 16 live</span></span><span class=\"ds-overview-sub\">1 per week per department (16/month)</span></button></div>",
+      "css": ".ds-overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--surface-glass, rgba(8, 25, 36, 0.82)); border: 1px solid var(--border-glass, rgba(90, 210, 244, 0.16)); border-radius: 10px; overflow: hidden; font-family: \"Public Sans\", system-ui, sans-serif; } .ds-overview-item { display: flex; flex-direction: column; gap: 3px; padding: 11px 15px; border: none; border-inline-end: 1px solid var(--border, rgba(90, 210, 244, 0.15)); background: transparent; color: var(--text, #eaf9ff); text-align: start; cursor: pointer; } .ds-overview-item:last-child { border-inline-end: none; } .ds-overview-item[aria-pressed=\"true\"] { background: var(--surface-active, rgba(17, 50, 70, 0.92)); box-shadow: inset 0 -2px 0 var(--accent, #5ad2f4); } .ds-overview-head { display: flex; justify-content: space-between; gap: 8px; inline-size: 100%; font-size: 14px; font-weight: 600; } .ds-overview-val { color: var(--accent, #5ad2f4); font-weight: 700; font-variant-numeric: tabular-nums; } .ds-overview-sub { font-size: 13px; color: var(--text-muted, #8fb6c9); }"
+    },
+    {
+      "name": "View Switcher",
+      "kind": "nav",
+      "description": "Segmented tab bar switching Month, Week, Schedule, and Channels.",
+      "html": "<div class=\"ds-view-switcher\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Month</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Week</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Schedule</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Channels</button></div>",
+      "css": ".ds-view-switcher { display: inline-flex; align-items: center; gap: 2px; padding: 3px; background: var(--surface-input, rgba(6, 22, 33, 0.90)); border: 1px solid var(--border, rgba(90, 210, 244, 0.15)); border-radius: 6px; font-family: \"Public Sans\", system-ui, sans-serif; } .ds-tab { border: none; background: transparent; color: var(--text-secondary, #cbe6f2); font-size: 14px; font-weight: 600; padding: 5px 11px; border-radius: 4px; cursor: pointer; transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-tab:hover { color: var(--text, #eaf9ff); } .ds-tab[aria-selected=\"true\"] { background: var(--surface-elevated, rgba(17, 50, 70, 0.92)); color: var(--accent, #5ad2f4); }"
+    },
+    {
+      "name": "Calendar Event Pill",
+      "kind": "chip",
+      "description": "Compact Month-cell deliverable pill color-coded by medical department.",
+      "html": "<button class=\"ds-event-pill\" type=\"button\"><span class=\"ds-dot\"></span><span class=\"ds-time\">10:30a</span><span class=\"ds-title\">Pelvic Floor Exercises Explained</span><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" aria-hidden=\"true\"><polyline points=\"20 6 9 17 4 12\"></polyline></svg></button>",
+      "css": ".ds-event-pill { display: flex; align-items: center; gap: 6px; inline-size: 100%; border: 1px solid transparent; border-radius: 4px; padding: 3px 7px; background: rgba(90, 210, 244, 0.16); color: #c8f3ff; font-family: \"Public Sans\", system-ui, sans-serif; font-size: 13px; text-align: start; cursor: pointer; } .ds-event-pill:hover { border-color: currentColor; } .ds-dot { inline-size: 7px; block-size: 7px; border-radius: 999px; background: #5ad2f4; flex-shrink: 0; } .ds-time { font-weight: 600; font-variant-numeric: tabular-nums; flex-shrink: 0; } .ds-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }"
+    },
+    {
+      "name": "Month Day Cell",
+      "kind": "card",
+      "refersTo": "calendar-cell",
+      "description": "Frosted translucent day cell inside the 7-column Month grid.",
+      "html": "<div class=\"ds-day-cell\"><span class=\"ds-day-num\">3</span></div>",
+      "css": ".ds-day-cell { min-block-size: 112px; padding: 6px; background: var(--surface, rgba(9, 30, 44, 0.88)); border: 1px solid var(--border, rgba(90, 210, 244, 0.15)); display: flex; flex-direction: column; gap: 4px; font-family: \"Public Sans\", system-ui, sans-serif; } .ds-day-num { display: inline-grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 999px; background: var(--accent, #5ad2f4); color: var(--accent-ink, #031c26); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Clinical Ocean Clarity",
+    "overview": "TRH Content Calendar pairs a zero-library WebGL1 \"Waves\" shader canvas (#031C26, #1B6CA8, #5AD2F4, #EAF9FF) with a calm, high-contrast dual theme system (data-theme=\"dark\" and data-theme=\"light\") tailored for hospital and clinic leadership. Instead of placing text directly over bright cyan or ice wave crests, every interactive calendar panel, summary strip, and filter rail floats cleanly above protective backdrop scrims on frosted slate or porcelain surfaces that strictly exceed WCAG AA contrast.\n\nThe opening viewport puts monthly delivery totals directly above the live calendar grid (Reels & Shorts, Weekly Long Videos, Publishing Today, and conditional Pending / Rescheduling), while keeping all technical internals strictly isolated from / and /api/dashboard.",
+    "keyCharacteristics": [
+      "Dual Ocean Dark and Clinical Light themes synchronized with the WebGL1 Waves palette (#031C26 to #EAF9FF), toggleable from the header and persisted in localStorage.",
+      "Protective viewport scrims and 16px frosted glass header/sidebar layers allowing soft ocean motion through margins without compromising text contrast (>= 4.5:1).",
+      "Above-the-calendar Monthly Delivery Overview strip acting as both a 5-second executive summary and an interactive click-to-filter control.",
+      "Strict 3-step body type scale (18px, 14px, 13px) plus a 22px header wordmark in Public Sans with tabular-nums alignment and zero text below 13px."
+    ],
+    "rules": [
+      {
+        "name": "The Protected Glass Rule",
+        "body": "Never render calendar text or controls directly over raw shader pixels; always anchor text inside scrim-backed translucent slate (0.82-0.92 alpha) or porcelain (0.86-0.94 alpha) surfaces so every label exceeds 4.5:1 contrast even over bright wave crests.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three-Step Body Rule",
+        "body": "Beyond the 22px header brand wordmark, use only 18px, 14px, and 13px sizes across body and sidebar UI, relying on weight and semantic ink rather than intermediate font sizes or < 13px labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Motion-Aware Canvas Rule",
+        "body": "The fullscreen WebGL1 shader pauses requestAnimationFrame automatically whenever document.hidden === true (preserving elapsed time cleanly) and renders a single static frame when prefers-reduced-motion: reduce is enabled.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do float every calendar panel, overview bar, and sidebar surface over protective scrims so text remains >= 4.5:1 readable in both Dark and Light themes.",
+      "Do keep client route / 100% white-labeled with plain clinical status language (Live / Posted, Publishing today, Scheduled, Rescheduling) and direct Watch Live Post links.",
+      "Do honor prefers-reduced-motion and visibilitychange pausing across both CSS transitions and /waves-bg.js."
+    ],
+    "donts": [
+      "Don't surface Grok, bot, webhook, API, ML, automation, scraper, sample, or preview anywhere on / or in public /api/dashboard responses.",
+      "Don't use transition: all, em-dashes, eyebrow kickers above headings, tracked-out ALL CAPS micro-labels, or body text smaller than 13px (0.8125rem).",
+      "Don't wrap cards inside bordered cards or add > 1px colored left/right accent stripes."
+    ]
+  }
+}
